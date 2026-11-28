@@ -3,14 +3,14 @@
 const http = require('node:http');
 const db = require('./db');
 
-function startWebServer(client) {
+function startWebServer(getClient) {
   const port = Number(process.env.PORT) || 3000;
   const server = http.createServer(async (req, res) => {
     const path = (req.url || '/').split('?')[0];
     if (path === '/healthz' || path === '/') {
       const body = {
         status: 'ok',
-        bot: client.isReady() ? 'online' : 'connecting',
+        bot: getClient().isReady() ? 'online' : 'connecting',
         database: await db.ping() ? 'ok' : 'unavailable',
         uptimeSeconds: Math.floor(process.uptime()),
       };
