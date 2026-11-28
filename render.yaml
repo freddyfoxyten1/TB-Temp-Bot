@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: tb-temp-bot
+    runtime: node
+    plan: free
+    region: frankfurt
+    repo: https://github.com/freddyfoxyten1/tb-temp-bot
+    branch: main
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /healthz
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: CLIENT_ID
+        value: "1576333208155594852"
+      # Secrets: entered in the Render dashboard, never stored in GitHub
+      - key: DISCORD_TOKEN
+        sync: false
+      - key: DATABASE_URL
+        sync: false

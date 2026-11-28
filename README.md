@@ -1,25 +1,32 @@
 # TB Temp Bot
 
-Discord bot (discord.js v14) with SQLite storage, built to run 24/7 on a free Oracle Cloud server.
+Discord bot (discord.js v14). Runs 24/7 for free on **Render**, kept awake by **UptimeRobot**, with data in **Supabase** — the same setup as the NRPCAD bots.
 
 ## Commands
 - `/ping` – check the bot is alive
 - `/uptime` – how long it's been online
 
-## Running on a server (Ubuntu)
-```bash
-curl -fsSL https://raw.githubusercontent.com/freddyfoxyten1/tb-temp-bot/main/deploy/setup.sh | bash
-```
-The script installs Node.js, downloads the bot, asks for your token and client ID (saved to `.env`, never uploaded), installs it as a service that starts on boot and restarts on crash, and schedules a daily database backup.
+## How it stays online
+- Render's free web service sleeps after 15 minutes without visits.
+- The bot runs a tiny web page at `/healthz`; UptimeRobot visits it every 5 minutes so it never sleeps.
+- Render gives 750 free hours per month per account — enough for **one** service running 24/7.
 
-| Task | Command |
-|---|---|
-| Live logs | `journalctl -u tb-temp-bot -f` |
-| Restart | `sudo systemctl restart tb-temp-bot` |
-| Update to latest code | `~/tb-temp-bot/deploy/update.sh` |
-| Backups | `~/tb-temp-bot/data/backups/` (last 14 days) |
+## Setup
+
+### 1. Supabase (database)
+1. Create a free project at supabase.com (region: London / eu-west-2).
+2. Project → **Connect** → copy the **Session pooler** connection string and put your database password into it.
+
+### 2. Render (hosting)
+1. render.com → **New → Blueprint** → connect `freddyfoxyten1/tb-temp-bot`.
+2. When asked, fill in `DISCORD_TOKEN` (bot token) and `DATABASE_URL` (from Supabase).
+3. Wait for the deploy, then open `https://tb-temp-bot.onrender.com/healthz` — it should say `"bot":"online"`.
+
+### 3. UptimeRobot (keep awake)
+uptimerobot.com → **New monitor** → HTTP(s) → URL `https://<your-service>.onrender.com/healthz` → interval 5 minutes.
+
+## Secrets
+`DISCORD_TOKEN` and `DATABASE_URL` live only in the Render dashboard and your local `.env`. `.env` is git-ignored — never commit it.
 
 ## Running locally
-Create `.env` with `DISCORD_TOKEN=...` and `CLIENT_ID=...`, then `npm install && npm start`.
-
-`.env` and `data/` are git-ignored — never commit them.
+Fill in `.env` (`DISCORD_TOKEN`, `CLIENT_ID`, `DATABASE_URL`), then `npm install && npm start`.

@@ -1,6 +1,7 @@
 require('dotenv').config({ path: require('node:path').join(__dirname, '..', '.env') });
 const { Client, GatewayIntentBits, Events, REST, Routes, SlashCommandBuilder, ActivityType } = require('discord.js');
-require('./db'); // make sure the database is ready on startup
+const db = require('./db');
+const { startWebServer } = require('./web');
 
 const { DISCORD_TOKEN, CLIENT_ID } = process.env;
 if (!DISCORD_TOKEN || !CLIENT_ID) {
@@ -58,7 +59,10 @@ client.on(Events.InteractionCreate, async interaction => {
   }
 });
 
-// Log errors instead of crashing; systemd restarts us if we do crash.
+// Log errors instead of crashing; Render restarts the service if it does crash.
 process.on('unhandledRejection', err => console.error('Unhandled rejection:', err));
 
-client.login(DISCORD_TOKEN);
+startWebServer(client);
+db.init()
+  .catch(err => console.error('Database setup failed:', err.message))
+  .finally(() => client.login(DISCORD_TOKEN));
