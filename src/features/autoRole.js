@@ -3,7 +3,7 @@
 const { Events, PermissionFlagsBits } = require('discord.js');
 
 function setupAutoRole(client) {
-  const roleId = (process.env.AUTO_ROLE_ID || '').trim();
+  const roleId = (process.env.AUTO_ROLE_ID || '1562521208367484978').trim();
   if (!roleId) {
     console.warn('AUTO_ROLE_ID not set - auto-role disabled.');
     return;
