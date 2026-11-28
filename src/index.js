@@ -35,7 +35,7 @@ const client = new Client({
 
 client.once(Events.ClientReady, async c => {
   console.log(`Logged in as ${c.user.tag}`);
-  c.user.setActivity('your server', { type: ActivityType.Watching });
+  c.user.setActivity('Tombase Studio', { type: ActivityType.Watching });
   try {
     const rest = new REST().setToken(DISCORD_TOKEN);
     await rest.put(Routes.applicationCommands(CLIENT_ID), { body: commands.map(cmd => cmd.data.toJSON()) });
